@@ -1,1 +1,338 @@
 @import "tailwindcss";
+
+@theme {
+  --animate-fade-in: fade-in 0.3s ease-out;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* ==========================================================================
+   PARTE 1: PALETA DE CORES E BASE
+   ========================================================================== */
+:root {
+  --mm-roxo: #4F52B2;
+  --mm-roxo-escuro: #3A3D8F;
+  --mm-laranja: #FF7849;
+  --mm-laranja-hover: #E66335;
+  --mm-texto: #52525B;
+  --mm-fundo-pagina: linear-gradient(135deg, #FFF9F5 0%, #FBF7FF 100%);
+}
+
+html, body {
+  background: var(--mm-fundo-pagina) !important;
+  color: var(--mm-texto) !important;
+  font-family: 'Inter', 'Poppins', system-ui, sans-serif !important;
+  overflow-x: hidden;
+}
+
+#root > div {
+  background: transparent !important;
+}
+
+/* ==========================================================================
+   PARTE 2: CABEÇALHO (HEADER) E LINHA COLORIDA
+   ========================================================================== */
+header {
+  background-color: #FFFFFF !important;
+  border-top: 4px solid transparent !important;
+  border-image: linear-gradient(90deg, #4F52B2, #9B51E0, #FF7849, #F2C94C, #27AE60) 1 !important;
+  box-shadow: 0 2px 15px rgba(79, 82, 178, 0.05) !important;
+}
+
+/* Garante que menus internos não repitam a linha */
+header nav, nav {
+  border-top: none !important;
+  border-image: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* ==========================================================================
+   PARTE 3: TÍTULOS E TEXTOS
+   ========================================================================== */
+h1, h2, h3 {
+  color: var(--mm-roxo) !important;
+  letter-spacing: -0.02em;
+}
+
+[class*="text-emerald-"],
+[class*="text-teal-"],
+[class*="text-green-"] {
+  color: var(--mm-roxo) !important;
+}
+
+/* ==========================================================================
+   PARTE 4: BOTÕES (PRIMÁRIO LARANJA / SECUNDÁRIO ROXO)
+   ========================================================================== */
+/* Botão Principal */
+button[class*="bg-emerald-"],
+button[class*="bg-teal-"],
+button[class*="bg-green-"],
+a[class*="bg-emerald-"],
+a[class*="bg-teal-"] {
+  background-color: var(--mm-laranja) !important;
+  border: 1.5px solid var(--mm-laranja) !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 14px rgba(255, 120, 73, 0.28) !important;
+  transition: all 0.2s ease !important;
+}
+
+button[class*="bg-emerald-"]:hover,
+button[class*="bg-teal-"]:hover,
+a[class*="bg-emerald-"]:hover {
+  background-color: var(--mm-laranja-hover) !important;
+  transform: translateY(-1px);
+}
+
+/* Botão Secundário */
+button[class*="border-gray-"],
+button[class*="bg-white"],
+a[class*="border-gray-"] {
+  background-color: #FFFFFF !important;
+  border: 1.5px solid var(--mm-roxo) !important;
+  color: var(--mm-roxo) !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+}
+
+button[class*="border-gray-"]:hover,
+button[class*="bg-white"]:hover {
+  background-color: rgba(79, 82, 178, 0.06) !important;
+}
+
+/* ==========================================================================
+   PARTE 5: CARDS, BADGES E CONTÊINERES
+   ========================================================================== */
+[class*="from-emerald-"],
+[class*="to-teal-"],
+[class*="to-emerald-"],
+[class*="via-emerald-"],
+[class*="bg-emerald-50"],
+[class*="bg-emerald-100"],
+[class*="bg-teal-50"],
+[class*="bg-green-50"] {
+  background-image: none !important;
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(79, 82, 178, 0.18) !important;
+  box-shadow: 0 10px 30px rgba(79, 82, 178, 0.06) !important;
+}
+
+/* Ícones sólidos dentro dos cards */
+div[class*="bg-emerald-500"],
+div[class*="bg-emerald-600"],
+span[class*="bg-emerald-500"],
+span[class*="bg-emerald-600"] {
+  background-color: var(--mm-roxo) !important;
+  color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   PARTE 6: ÁRVORE DESTACADA NO TOPO DIREITO + CARD COMPACTO
+   ========================================================================== */
+@keyframes flutuarArvore {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* Remove fundo branco gigante do container da coluna direita no Hero */
+#inicio > div:last-child {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Árvore centralizada e proporcional na coluna direita do Hero */
+#inicio > div:last-child::before {
+  content: "";
+  display: block;
+  width: 390px;
+  max-width: 100%;
+  height: 390px;
+  background-image: url('/arvore-mastermind.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  animation: flutuarArvore 5s ease-in-out infinite;
+  filter: drop-shadow(0 12px 28px rgba(79, 82, 178, 0.14));
+}
+
+/* Card "Como você está hoje?" compacto logo abaixo da árvore */
+#inicio > div:last-child > div {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* Ajuste para telas de celular */
+@media (max-width: 768px) {
+  #inicio > div:last-child::before {
+    width: 260px;
+    height: 260px;
+  }
+}
+
+/* ==========================================================================
+   PARTE 7: ANIMAÇÕES DO AVATAR CARTOON E MINIGAMES
+   ========================================================================== */
+@keyframes avatarIdle {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-4px) scaleY(1.015);
+  }
+}
+
+@keyframes avatarCelebrate {
+  0% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(-16px) scale(1.06) rotate(-3deg); }
+  40% { transform: translateY(0) scale(0.97) rotate(3deg); }
+  60% { transform: translateY(-12px) scale(1.05) rotate(-2deg); }
+  80% { transform: translateY(0) scale(1.01) rotate(1deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes avatarWave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-28deg); }
+  75% { transform: rotate(18deg); }
+}
+
+@keyframes petBounce {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.avatar-idle {
+  animation: avatarIdle 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.avatar-celebrate {
+  animation: avatarCelebrate 0.9s ease-in-out 2;
+  transform-origin: center bottom;
+}
+
+.avatar-wave {
+  animation: avatarWave 0.55s ease-in-out 3;
+  transform-origin: 150px 148px;
+}
+
+.pet-bounce {
+  animation: petBounce 2.6s ease-in-out infinite;
+}
+
+@keyframes bgAurora {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes twinkleStar {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.avatar-bg-aurora {
+  background-size: 220% 220% !important;
+  animation: bgAurora 6s ease infinite;
+}
+
+.star-twinkle {
+  animation: twinkleStar 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ==========================================================================
+   PARTE 8: COR CALMA NAS CARTAS TERAPÊUTICAS + TEXTOS ANIMADOS NO HOVER
+   ========================================================================== */
+/* Restaura cor calma e visível nas Cartas Terapêuticas (Oráculo da Reflexão) */
+button[class*="from-emerald-800"],
+button[class*="from-sky-800"],
+button[class*="from-amber-800"] {
+  background-image: linear-gradient(135deg, #6D78CB 0%, #8FA0E8 55%, #A5D6A7 100%) !important;
+  background-color: #6D78CB !important;
+  color: #FFFFFF !important;
+  border: 2px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 10px 24px rgba(92, 107, 192, 0.18) !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease !important;
+}
+
+button[class*="from-emerald-800"]:hover,
+button[class*="from-sky-800"]:hover,
+button[class*="from-amber-800"]:hover {
+  transform: translateY(-6px) scale(1.02) !important;
+  box-shadow: 0 16px 32px rgba(92, 107, 192, 0.28) !important;
+  filter: brightness(1.05);
+}
+
+/* Animação e troca de cor suave nas palavras ao passar o mouse */
+h1, h2, h3, h4, p, label, nav button, a:not([class*="bg-"]), span:not([class*="bg-"]) {
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+h1, h2, h3, h4 {
+  width: fit-content;
+  margin-inline: auto;
+}
+
+#inicio h1, #inicio h2, #inicio h3,
+.text-left h1, .text-left h2, .text-left h3, .text-left h4 {
+  margin-inline: 0;
+}
+
+h1:hover, h2:hover, h3:hover, h4:hover {
+  color: var(--mm-laranja) !important;
+  transform: translateY(-1px);
+}
+
+@keyframes rainbowText {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+#inicio h1 {
+  display: block;
+  width: fit-content;
+}
+
+#inicio h1:hover,
+#inicio h1:hover span {
+  background-image: linear-gradient(90deg, #FF595E, #FFCA3A, #8AC926, #1982C4, #6A4C93, #FF595E) !important;
+  background-size: 200% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  animation: rainbowText 2.2s linear infinite !important;
+}
+
+p:hover, label:hover {
+  color: var(--mm-roxo) !important;
+}
+
+nav button:hover,
+a:not([class*="bg-"]):hover {
+  color: var(--mm-laranja) !important;
+  transform: translateY(-1px);
+}
+
+span:not([class*="bg-"]):hover {
+  color: var(--mm-roxo-escuro);
+}
