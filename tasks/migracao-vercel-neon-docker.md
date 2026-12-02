@@ -26,7 +26,7 @@ graph TD
 
 ### [TASK-01] Configurar ambiente Docker local (`postgres:17-alpine`), `.env.example` e `.gitignore`
 - **Camada:** `config`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `Nenhuma`
 - **Definição de Conclusão (DoD):**
   - Arquivo `docker-compose.yml` criado na raiz do repositório com:
@@ -41,7 +41,7 @@ graph TD
 
 ### [TASK-02] Instalar dependências server-side, configurar Drizzle Kit, rewrites da Vercel e limpar CSP
 - **Camada:** `config`
-- **Status:** `pending`
+- **Status:** `in_progress`
 - **Depende de:** `Nenhuma`
 - **Definição de Conclusão (DoD):**
   - Dependências instaladas em `web-react/package.json`:
