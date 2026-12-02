@@ -1,7 +1,7 @@
 # Deploy Automatizado na Vercel (`main` = Produção), Neon Marketplace e Envio de Variáveis `.env` - Plano Técnico de Tarefas
 
 - **Especificação:** `specs/deploy-vercel-neon-cicd.md`
-- **Status Geral:** `pending`
+- **Status Geral:** `approved`
 
 ## Grafo de Dependências
 
@@ -111,7 +111,7 @@ graph TD
 
 ### [TASK-06] Mesclar na `main`, validar CI/Deploy de Produção e executar *Smoke Test*
 - **Camada:** `test`
-- **Status:** `in_progress`
+- **Status:** `approved`
 - **Depende de:** `TASK-05`
 - **Definição de Conclusão (DoD):**
   - Código aprovado mesclado na branch `main` e enviado para `origin/main` (`git push origin main`). (**RN-02**, **Cenário 1**)
