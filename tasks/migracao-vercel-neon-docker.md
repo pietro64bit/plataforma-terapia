@@ -41,7 +41,7 @@ graph TD
 
 ### [TASK-02] Instalar dependências server-side, configurar Drizzle Kit, rewrites da Vercel e limpar CSP
 - **Camada:** `config`
-- **Status:** `in_progress`
+- **Status:** `approved`
 - **Depende de:** `Nenhuma`
 - **Definição de Conclusão (DoD):**
   - Dependências instaladas em `web-react/package.json`:
