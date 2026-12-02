@@ -78,7 +78,7 @@ graph TD
 
 ### [TASK-04] Validar conta Vercel (`vercel whoami`) e vincular projeto ao GitHub (`main` = Produção)
 - **Camada:** `config`
-- **Status:** `in_progress`
+- **Status:** `approved`
 - **Depende de:** `TASK-02`, `TASK-03`
 - **Definição de Conclusão (DoD):**
   - Executar `vercel whoami` e confirmar que a conta ativa é a conta autorizada pelo usuário (**não** `giovannarochasantana4-3300`); se ainda não estiver na conta correta, interromper e solicitar `vercel login`. (**RN-01**, **Cenário 6**)
@@ -93,7 +93,7 @@ graph TD
 
 ### [TASK-05] Provisionar Neon Postgres via Vercel Marketplace e enviar variáveis `.env` com segurança
 - **Camada:** `config`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-04`
 - **Definição de Conclusão (DoD):**
   - Integração **Neon Postgres** instalada pelo Vercel Marketplace (`vercel install neon` ou dashboard) e conectada ao projeto para os ambientes `production` e `preview`, com *database branching* habilitado para Preview Deployments. (**RN-03**, **Cenário 2**)
@@ -111,7 +111,7 @@ graph TD
 
 ### [TASK-06] Mesclar na `main`, validar CI/Deploy de Produção e executar *Smoke Test*
 - **Camada:** `test`
-- **Status:** `pending`
+- **Status:** `in_progress`
 - **Depende de:** `TASK-05`
 - **Definição de Conclusão (DoD):**
   - Código aprovado mesclado na branch `main` e enviado para `origin/main` (`git push origin main`). (**RN-02**, **Cenário 1**)
