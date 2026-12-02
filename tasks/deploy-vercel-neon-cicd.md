@@ -61,7 +61,7 @@ graph TD
 
 ### [TASK-03] Criar testes automatizados para `DATABASE_URL_UNPOOLED` e `vercel-build` (fail-fast)
 - **Camada:** `test`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-01`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/tests/deploy-build.test.ts` criado com Vitest validando:
@@ -78,7 +78,7 @@ graph TD
 
 ### [TASK-04] Validar conta Vercel (`vercel whoami`) e vincular projeto ao GitHub (`main` = Produção)
 - **Camada:** `config`
-- **Status:** `pending`
+- **Status:** `in_progress`
 - **Depende de:** `TASK-02`, `TASK-03`
 - **Definição de Conclusão (DoD):**
   - Executar `vercel whoami` e confirmar que a conta ativa é a conta autorizada pelo usuário (**não** `giovannarochasantana4-3300`); se ainda não estiver na conta correta, interromper e solicitar `vercel login`. (**RN-01**, **Cenário 6**)
