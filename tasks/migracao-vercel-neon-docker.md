@@ -107,7 +107,7 @@ graph TD
 
 ### [TASK-06] Implementar Vercel Functions `/api/health` e `/api/profissionais`
 - **Camada:** `api_contract`
-- **Status:** `in_progress`
+- **Status:** `approved`
 - **Depende de:** `TASK-05`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/api/health.ts` criado:
