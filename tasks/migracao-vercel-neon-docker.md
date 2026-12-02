@@ -150,7 +150,7 @@ graph TD
 
 ### [TASK-09] Migrar `App.tsx` e `ModalCadastroProfissional.tsx` para Better Auth e API Vercel
 - **Camada:** `ui`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-08`
 - **Definição de Conclusão (DoD):**
   - `web-react/src/App.tsx` refatorado:

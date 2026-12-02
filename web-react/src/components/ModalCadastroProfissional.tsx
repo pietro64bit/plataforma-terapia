@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Stethoscope, User, Mail, Lock, BadgeCheck, Phone, Sparkles, ArrowLeft } from 'lucide-react';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { collection, addDoc } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { useSession, signUp, translateAuthError } from '../lib/authClient';
+import { criarProfissional, ApiError } from '../lib/apiClient';
 
 interface ModalCadastroProfissionalProps {
   aberto: boolean;
@@ -22,6 +21,9 @@ export default function ModalCadastroProfissional({
   onFechar,
   onSucesso,
 }: ModalCadastroProfissionalProps) {
+  const { data: sessionData } = useSession();
+  const usuarioAtual = sessionData?.user ?? null;
+
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -55,42 +57,51 @@ export default function ModalCadastroProfissional({
     e.preventDefault();
     setErro('');
 
+    if (!nome.trim()) {
+      setErro('Por favor, informe seu nome completo.');
+      return;
+    }
+
     if (!crpCrm.trim() || crpCrm.trim().length < 4) {
       setErro('Informe um registro profissional válido (CRP ou CRM).');
       return;
     }
 
+    // Enforce RN-06 minimum password length when creating a new account.
+    if (!usuarioAtual && senha.length < 8) {
+      setErro('A senha deve ter pelo menos 8 caracteres.');
+      return;
+    }
+
     setLoading(true);
     try {
-      const credencial = await createUserWithEmailAndPassword(auth, email.trim(), senha);
-      await updateProfile(credencial.user, { displayName: nome.trim() });
+      if (!usuarioAtual) {
+        const { error: signUpError } = await signUp.email({
+          name: nome.trim(),
+          email: email.trim(),
+          password: senha,
+        });
+        if (signUpError) {
+          setErro(translateAuthError(signUpError));
+          return;
+        }
+      }
 
-      await addDoc(collection(db, 'profissionais'), {
-        uid: credencial.user.uid,
+      await criarProfissional({
         nome: nome.trim(),
-        email: email.trim(),
         crpCrm: crpCrm.trim().toUpperCase(),
         especialidades,
         modalidade,
-        whatsapp: whatsapp.replace(/\D/g, ''),
-        bio: bio.trim(),
-        ativo: true,
-        tipo: 'profissional',
-        dataCadastro: new Date().toISOString(),
+        bio: bio.trim() || null,
       });
 
       setSucesso(true);
       onSucesso?.(nome.trim());
     } catch (err: unknown) {
-      const firebaseErr = err as { code?: string };
-      if (firebaseErr.code === 'auth/email-already-in-use') {
-        setErro('Este e-mail já está cadastrado na plataforma.');
-      } else if (firebaseErr.code === 'auth/weak-password') {
-        setErro('A senha deve ter pelo menos 6 caracteres.');
-      } else if (firebaseErr.code === 'auth/invalid-email') {
-        setErro('E-mail inválido.');
+      if (err instanceof ApiError) {
+        setErro(err.message);
       } else {
-        setErro('Não foi possível concluir o cadastro profissional agora.');
+        setErro('Não foi possível concluir o cadastro profissional agora. Tente novamente.');
       }
     } finally {
       setLoading(false);
@@ -206,8 +217,8 @@ export default function ModalCadastroProfissional({
                 </label>
                 <input
                   type="password"
-                  required
-                  placeholder="Mínimo 6 caracteres"
+                  required={!usuarioAtual}
+                  placeholder="Mínimo 8 caracteres"
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"

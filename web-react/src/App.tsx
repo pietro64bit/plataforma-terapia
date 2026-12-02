@@ -8,93 +8,146 @@ import ConfiguracoesTema, { TEMA_PADRAO, type SiteThemeConfig } from './componen
 import DecoracaoTema from './components/DecoracaoTema';
 import MascotesSantuario from './components/MascotesSantuario';
 import MuralConquistas from './components/MuralConquistas';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
-  HeartHandshake, Calendar, Smile, ShieldCheck, ArrowRight,
+  HeartHandshake, Calendar, ShieldCheck, ArrowRight,
   User, Mail, FileText, CheckCircle2, LogIn, LogOut, Lock, X, Eye, EyeOff,
   Clock, Video, Trash2, Sparkles, Stethoscope, Palette, Bell, Map, Settings, PawPrint, Trophy
 } from 'lucide-react';
-import { db, auth } from './firebase';
-import { collection, addDoc, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-  updateProfile,
-  onAuthStateChanged,
+  useSession,
+  signIn,
+  signUp,
   signOut,
-  type User as FirebaseUser
-} from 'firebase/auth';
+  requestPasswordReset,
+  translateAuthError,
+} from './lib/authClient';
+import {
+  listarProfissionais,
+  listarAgendamentos,
+  criarAgendamento,
+  excluirAgendamento,
+  ApiError,
+  type AgendamentoDTO,
+} from './lib/apiClient';
+
+interface ProfissionalItem {
+  id: string;
+  nome: string;
+  crpCrm: string;
+  especialidades: string[];
+  modalidade: string;
+  bio?: string;
+  fromApi?: boolean;
+}
+
+/**
+ * Fallback list of default professionals shown when the backend has no records or is unavailable.
+ */
+const PROFISSIONAIS_BASE: ProfissionalItem[] = [
+  {
+    id: 'padrao-1',
+    nome: 'Dra. Helena Vasconcelos',
+    crpCrm: 'CRP 06/142890',
+    especialidades: ['Ansiedade e Estresse', 'Autoconhecimento'],
+    modalidade: 'Online',
+    bio: 'Psicóloga clínica com foco em Terapia Cognitivo-Comportamental e regulação emocional.',
+  },
+  {
+    id: 'padrao-2',
+    nome: 'Dr. Tiago Mendonça',
+    crpCrm: 'CRP 05/88312',
+    especialidades: ['Produtividade e Foco nos Estudos', 'Apoio Emocional Geral'],
+    modalidade: 'Híbrido',
+    bio: 'Psicólogo e psicanalista focado em rotina saudável, carreira e equilíbrio mental.',
+  },
+  {
+    id: 'padrao-3',
+    nome: 'Dra. Beatriz Nogueira',
+    crpCrm: 'CRM 194520-SP',
+    especialidades: ['Ansiedade e Estresse', 'Apoio Emocional Geral'],
+    modalidade: 'Online',
+    bio: 'Atendimento humanizado integrativo para acolhimento de crises, sono e bem-estar.',
+  },
+];
+
+/**
+ * Merges professionals returned by the API with deduplicated fallback entries.
+ */
+function mergeProfissionaisComFallback(
+  doBanco: Awaited<ReturnType<typeof listarProfissionais>>,
+): { combinados: ProfissionalItem[]; primeiroDoBancoId: string | null } {
+  const formatados: ProfissionalItem[] = doBanco.map((prof) => ({
+    id: prof.id,
+    nome: prof.nome || 'Especialista',
+    crpCrm: prof.crpCrm || 'Registro Verificado',
+    especialidades:
+      Array.isArray(prof.especialidades) && prof.especialidades.length > 0
+        ? prof.especialidades
+        : ['Apoio Emocional Geral'],
+    modalidade: prof.modalidade || 'Online',
+    bio: prof.bio ?? '',
+    fromApi: true,
+  }));
+
+  const idsExistentes = new Set(formatados.map((p) => p.id));
+  const registrosExistentes = new Set(
+    formatados.map((p) => p.crpCrm.trim().toUpperCase()),
+  );
+  const fallbackUnicos = PROFISSIONAIS_BASE.filter(
+    (base) =>
+      !idsExistentes.has(base.id) &&
+      !registrosExistentes.has(base.crpCrm.trim().toUpperCase()),
+  );
+
+  return {
+    combinados: [...formatados, ...fallbackUnicos],
+    primeiroDoBancoId: formatados[0]?.id ?? null,
+  };
+}
 
 export default function App() {
-  const [usuario, setUsuario] = useState<FirebaseUser | null>(null);
+  const { data: sessionData } = useSession();
+  const usuario = sessionData?.user ?? null;
   const [paginaAtual, setPaginaAtual] = useState<'home' | 'reflexao' | 'avatar' | 'mascotes' | 'trilha' | 'conquistas' | 'perfil' | 'config'>('home');
   const [modalProfissionalAberto, setModalProfissionalAberto] = useState(false);
-
-  type ProfissionalItem = {
-    id: string;
-    nome: string;
-    crpCrm: string;
-    especialidades: string[];
-    modalidade: string;
-    bio?: string;
-  };
-
-  const PROFISSIONAIS_BASE: ProfissionalItem[] = [
-    {
-      id: 'padrao-1',
-      nome: 'Dra. Helena Vasconcelos',
-      crpCrm: 'CRP 06/142890',
-      especialidades: ['Ansiedade e Estresse', 'Autoconhecimento'],
-      modalidade: 'Online',
-      bio: 'Psicóloga clínica com foco em Terapia Cognitivo-Comportamental e regulação emocional.',
-    },
-    {
-      id: 'padrao-2',
-      nome: 'Dr. Tiago Mendonça',
-      crpCrm: 'CRP 05/88312',
-      especialidades: ['Produtividade e Foco nos Estudos', 'Apoio Emocional Geral'],
-      modalidade: 'Híbrido',
-      bio: 'Psicólogo e psicanalista focado em rotina saudável, carreira e equilíbrio mental.',
-    },
-    {
-      id: 'padrao-3',
-      nome: 'Dra. Beatriz Nogueira',
-      crpCrm: 'CRM 194520-SP',
-      especialidades: ['Ansiedade e Estresse', 'Apoio Emocional Geral'],
-      modalidade: 'Online',
-      bio: 'Atendimento humanizado integrativo para acolhimento de crises, sono e bem-estar.',
-    },
-  ];
 
   const [profissionais, setProfissionais] = useState<ProfissionalItem[]>(PROFISSIONAIS_BASE);
   const [profissionalSelecionadoId, setProfissionalSelecionadoId] = useState<string>('padrao-1');
 
-  const carregarProfissionais = async () => {
+  // Reload active professionals from the API on demand (e.g., after registering a new professional).
+  const carregarProfissionais = useCallback(async () => {
     try {
-      const snap = await getDocs(collection(db, 'profissionais'));
-      const doBanco: ProfissionalItem[] = snap.docs.map((d) => {
-        const data = d.data() as Partial<ProfissionalItem>;
-        return {
-          id: d.id,
-          nome: data.nome || 'Especialista',
-          crpCrm: data.crpCrm || 'Registro Verificado',
-          especialidades: Array.isArray(data.especialidades) ? data.especialidades : ['Apoio Emocional Geral'],
-          modalidade: data.modalidade || 'Online',
-          bio: data.bio || '',
-        };
-      });
-      setProfissionais([...doBanco, ...PROFISSIONAIS_BASE]);
-      if (doBanco.length > 0) {
-        setProfissionalSelecionadoId(doBanco[0].id);
+      const doBanco = await listarProfissionais();
+      const { combinados, primeiroDoBancoId } = mergeProfissionaisComFallback(doBanco);
+      setProfissionais(combinados);
+      if (primeiroDoBancoId) {
+        setProfissionalSelecionadoId(primeiroDoBancoId);
       }
     } catch {
+      // Silently fall back to base professionals so the landing page stays usable offline.
       setProfissionais(PROFISSIONAIS_BASE);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    carregarProfissionais();
+    let active = true;
+    listarProfissionais()
+      .then((doBanco) => {
+        if (!active) return;
+        const { combinados, primeiroDoBancoId } = mergeProfissionaisComFallback(doBanco);
+        setProfissionais(combinados);
+        if (primeiroDoBancoId) {
+          setProfissionalSelecionadoId(primeiroDoBancoId);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setProfissionais(PROFISSIONAIS_BASE);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Tempo Online & Tema do Site
@@ -262,99 +315,111 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [sucesso, setSucesso] = useState(false);
 
-  // Meus Agendamentos (Firestore)
-  type AgendamentoItem = {
-    id: string;
-    terapiaTipo: string;
-    modalidade?: string;
-    turnoPreferencial?: string;
-    dataPreferencial?: string;
-    humorDoDia?: string;
-    profissionalNome?: string;
-    profissionalRegistro?: string;
-    dataCriacao: string;
-  };
-  const [agendamentos, setAgendamentos] = useState<AgendamentoItem[]>([]);
+  // User appointments loaded from the REST API.
+  const [agendamentos, setAgendamentos] = useState<AgendamentoDTO[]>([]);
   const [carregandoAgendamentos, setCarregandoAgendamentos] = useState(false);
+  const [agendamentoErro, setAgendamentoErro] = useState('');
 
-  const carregarAgendamentos = async (uid: string) => {
+  const carregarAgendamentos = useCallback(async () => {
     setCarregandoAgendamentos(true);
+    setAgendamentoErro('');
     try {
-      const q = query(collection(db, "agendamentos"), where("uid", "==", uid));
-      const snapshot = await getDocs(q);
-      const lista: AgendamentoItem[] = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<AgendamentoItem, 'id'>),
-      }));
-      lista.sort((a, b) => (b.dataCriacao || '').localeCompare(a.dataCriacao || ''));
-      setAgendamentos(lista);
+      const lista = await listarAgendamentos();
+      const ordenada = [...lista].sort((a, b) =>
+        (b.createdAt || '').localeCompare(a.createdAt || ''),
+      );
+      setAgendamentos(ordenada);
     } catch (error) {
-      console.error("Erro ao carregar agendamentos:", error);
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível carregar seus agendamentos agora.';
+      setAgendamentoErro(message);
     } finally {
       setCarregandoAgendamentos(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (userAtual) => {
-      setUsuario(userAtual);
-      if (userAtual) {
-        carregarAgendamentos(userAtual.uid);
-      } else {
-        setAgendamentos([]);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
+    const userId = usuario?.id;
+    if (!userId) return;
+
+    let active = true;
+    listarAgendamentos()
+      .then((lista) => {
+        if (!active) return;
+        const ordenada = [...lista].sort((a, b) =>
+          (b.createdAt || '').localeCompare(a.createdAt || ''),
+        );
+        setAgendamentos(ordenada);
+        setAgendamentoErro('');
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        const message =
+          error instanceof ApiError
+            ? error.message
+            : 'Não foi possível carregar seus agendamentos agora.';
+        setAgendamentoErro(message);
+      })
+      .finally(() => {
+        if (active) {
+          setCarregandoAgendamentos(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [usuario?.id]);
 
   const handleAutenticacao = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthErro('');
     setAuthAviso('');
-    setAuthLoading(true);
 
     const emailLimpo = authEmail.trim();
 
+    if (modoCadastro) {
+      if (!authNome.trim()) {
+        setAuthErro('Por favor, informe seu nome.');
+        return;
+      }
+      if (authSenha.length < 8) {
+        setAuthErro('A senha deve ter pelo menos 8 caracteres.');
+        return;
+      }
+    }
+
+    setAuthLoading(true);
     try {
       if (modoCadastro) {
-        if (!authNome.trim()) {
-          setAuthErro('Por favor, informe seu nome.');
-          setAuthLoading(false);
+        const { error } = await signUp.email({
+          name: authNome.trim(),
+          email: emailLimpo,
+          password: authSenha,
+        });
+        if (error) {
+          setAuthErro(translateAuthError(error));
           return;
         }
-        const credencial = await createUserWithEmailAndPassword(auth, emailLimpo, authSenha);
-        await updateProfile(credencial.user, { displayName: authNome.trim() });
-        setUsuario(credencial.user);
       } else {
-        await signInWithEmailAndPassword(auth, emailLimpo, authSenha);
+        const { error } = await signIn.email({
+          email: emailLimpo,
+          password: authSenha,
+        });
+        if (error) {
+          setAuthErro(translateAuthError(error));
+          return;
+        }
       }
+
       setModalAberto(false);
       setAuthNome('');
       setAuthEmail('');
       setAuthSenha('');
-    } catch (err: any) {
-      console.error("Detalhes do erro Firebase:", err.code, err.message);
-      if (
-        err.code === 'auth/invalid-credential' ||
-        err.code === 'auth/user-not-found' ||
-        err.code === 'auth/wrong-password'
-      ) {
-        setAuthErro('E-mail ou senha incorretos. Verifique os dados ou crie uma conta.');
-      } else if (err.code === 'auth/invalid-email') {
-        setAuthErro('O formato do e-mail digitado é inválido.');
-      } else if (err.code === 'auth/email-already-in-use') {
-        setAuthErro('Este e-mail já está cadastrado. Tente fazer login.');
-      } else if (err.code === 'auth/weak-password') {
-        setAuthErro('A senha deve ter pelo menos 6 caracteres.');
-      } else if (err.code === 'auth/too-many-requests') {
-        setAuthErro('Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.');
-      } else if (err.code === 'auth/operation-not-allowed') {
-        setAuthErro('Ative o login por E-mail/Senha no painel do Firebase.');
-      } else if (err.code === 'auth/invalid-api-key') {
-        setAuthErro('Chave API inválida. Verifique o arquivo src/firebase.ts.');
-      } else {
-        setAuthErro(`Erro ao autenticar (${err.code || 'desconhecido'}).`);
-      }
+    } catch {
+      setAuthErro('Não foi possível concluir a autenticação. Tente novamente em instantes.');
     } finally {
       setAuthLoading(false);
     }
@@ -370,24 +435,36 @@ export default function App() {
       return;
     }
 
+    setAuthLoading(true);
     try {
-      await sendPasswordResetEmail(auth, emailLimpo);
-      setAuthAviso('Enviamos um link de redefinição de senha para o seu e-mail!');
-    } catch (err: any) {
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-email') {
-        setAuthErro('Não encontramos uma conta válida com este e-mail.');
-      } else {
-        setAuthErro('Não foi possível enviar o e-mail de recuperação agora.');
+      const { error } = await requestPasswordReset(emailLimpo);
+      if (error) {
+        setAuthErro(translateAuthError(error));
+        return;
       }
+      setAuthAviso(
+        'Se existir uma conta associada a este e-mail, enviaremos um link de redefinição de senha.',
+      );
+    } catch {
+      setAuthErro('Não foi possível enviar o e-mail de recuperação agora. Tente novamente.');
+    } finally {
+      setAuthLoading(false);
     }
   };
 
   const handleLogout = async () => {
-    await signOut(auth);
+    try {
+      await signOut();
+      setAgendamentos([]);
+    } catch (error) {
+      console.error('Failed to sign out:', error);
+    }
   };
 
   const handleSubmitAgendamento = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAgendamentoErro('');
+
     if (!usuario) {
       setModoCadastro(false);
       setAuthErro('Entre na sua conta para confirmar seu agendamento.');
@@ -395,48 +472,49 @@ export default function App() {
       return;
     }
     if (!dataPreferencial) {
-      alert('Por favor, selecione uma data preferencial para sua sessão.');
+      setAgendamentoErro('Por favor, selecione uma data preferencial para sua sessão.');
       return;
     }
 
-    const profEscolhido = profissionais.find((p) => p.id === profissionalSelecionadoId) || profissionais[0];
+    const profEscolhido =
+      profissionais.find((p) => p.id === profissionalSelecionadoId) || profissionais[0];
 
     setLoading(true);
     try {
-      await addDoc(collection(db, "agendamentos"), {
-        uid: usuario.uid,
-        nome: usuario.displayName || 'Paciente',
+      await criarAgendamento({
+        nome: usuario.name || 'Paciente',
         email: usuario.email || '',
-        modalidade,
-        turnoPreferencial,
-        dataPreferencial,
-        experienciaTerapia,
         terapiaTipo,
-        relato,
+        relato: relato.trim() || null,
         humorDoDia: humor || 'Não informado',
-        profissionalId: profEscolhido?.id || '',
+        profissionalId: profEscolhido?.fromApi ? profEscolhido.id : null,
         profissionalNome: profEscolhido?.nome || 'A definir na triagem',
-        profissionalRegistro: profEscolhido?.crpCrm || '',
-        dataCriacao: new Date().toISOString()
       });
       setSucesso(true);
       setRelato('');
-      await carregarAgendamentos(usuario.uid);
+      await carregarAgendamentos();
     } catch (error) {
-      console.error("Erro ao salvar no Firebase: ", error);
-      alert('Erro ao salvar os dados. Verifique as regras do Firestore no Firebase.');
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível salvar seu agendamento agora. Tente novamente.';
+      setAgendamentoErro(message);
     } finally {
       setLoading(false);
     }
   };
 
   const handleCancelarAgendamento = async (id: string) => {
+    setAgendamentoErro('');
     try {
-      await deleteDoc(doc(db, "agendamentos", id));
+      await excluirAgendamento(id);
       setAgendamentos((prev) => prev.filter((item) => item.id !== id));
     } catch (error) {
-      console.error("Erro ao cancelar agendamento:", error);
-      alert('Não foi possível cancelar este agendamento agora.');
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível cancelar este agendamento agora.';
+      setAgendamentoErro(message);
     }
   };
 
@@ -578,7 +656,7 @@ export default function App() {
                   <AvatarPreview config={avatarConfig} size={34} mode="head" celebrating={avatarReagindo} />
                   <div className="flex flex-col text-left leading-tight">
                     <span className="text-xs font-semibold text-emerald-900">
-                      Olá, {usuario.displayName || 'Paciente'}
+                      Olá, {usuario.name || 'Paciente'}
                     </span>
                     {seloEquipado && (
                       <span className="text-[10px] font-bold text-amber-700 truncate max-w-[140px]">
@@ -633,14 +711,14 @@ export default function App() {
         <TrilhaDuolingo avatarConfig={avatarConfig} onNotificar={adicionarNotificacao} />
       ) : paginaAtual === 'conquistas' ? (
         <MuralConquistas
-          nomeUsuario={usuario?.displayName || 'Visitante'}
+          nomeUsuario={usuario?.name || 'Visitante'}
           avatarConfig={avatarConfig}
           seloEquipado={seloEquipado || 'Explorador Zen'}
           onNotificar={adicionarNotificacao}
         />
       ) : paginaAtual === 'perfil' ? (
         <PerfilCompleto
-          nomeUsuario={usuario?.displayName || 'Paciente'}
+          nomeUsuario={usuario?.name || 'Paciente'}
           emailUsuario={usuario?.email || ''}
           avatarConfig={avatarConfig}
           seloEquipado={seloEquipado}
@@ -703,8 +781,8 @@ export default function App() {
                   </button>
                   <div className="min-w-0">
                     <h3 className="font-bold text-slate-800">
-                      {usuario?.displayName
-                        ? `Como você está hoje, ${usuario.displayName}?`
+                      {usuario?.name
+                        ? `Como você está hoje, ${usuario.name}?`
                         : 'Como você está se sentindo hoje?'}
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -763,7 +841,7 @@ export default function App() {
             onSeloEquipadoChange={setSeloEquipado}
           />
 
-          {/* Seção de Agendamento (Firestore) */}
+          {/* Appointment scheduling section */}
           <section id="cadastro" className="max-w-3xl mx-auto px-6 py-20 space-y-8">
             <div className="bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-slate-100 space-y-8">
               <div className="space-y-2 text-center">
@@ -792,11 +870,16 @@ export default function App() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmitAgendamento} className="space-y-6">
+                  {agendamentoErro && (
+                    <div className="bg-red-50 text-red-700 text-xs p-3 rounded-xl border border-red-200 text-center">
+                      {agendamentoErro}
+                    </div>
+                  )}
                   {usuario ? (
                     <div className="flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 px-4 py-3 rounded-xl text-xs text-emerald-900">
                       <span className="flex items-center gap-2 font-medium">
                         <User className="w-4 h-4 text-emerald-600" />
-                        Agendando como <strong>{usuario.displayName || 'Paciente'}</strong> ({usuario.email})
+                        Agendando como <strong>{usuario.name || 'Paciente'}</strong> ({usuario.email})
                       </span>
                       <span className="text-[11px] font-semibold uppercase tracking-wide">Conta verificada</span>
                     </div>
@@ -987,17 +1070,20 @@ export default function App() {
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-bold text-sm text-slate-800">{item.terapiaTipo}</span>
-                            {item.modalidade && (
+                            {item.status && (
                               <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                                {item.modalidade}
+                                {item.status}
                               </span>
                             )}
                           </div>
                           <p className="text-xs text-slate-500">
-                            {item.profissionalNome ? `Profissional: ${item.profissionalNome}${item.profissionalRegistro ? ` (${item.profissionalRegistro})` : ''} • ` : ''}
-                            {item.dataPreferencial ? `Data: ${item.dataPreferencial.split('-').reverse().join('/')}` : 'Data a combinar'}
-                            {item.turnoPreferencial ? ` • ${item.turnoPreferencial}` : ''}
-                            {item.humorDoDia && item.humorDoDia !== 'Não informado' ? ` • Humor: ${item.humorDoDia}` : ''}
+                            {item.profissionalNome ? `Profissional: ${item.profissionalNome} • ` : ''}
+                            {item.createdAt
+                              ? `Solicitado em: ${new Date(item.createdAt).toLocaleDateString('pt-BR')}`
+                              : 'Data a combinar'}
+                            {item.humorDoDia && item.humorDoDia !== 'Não informado'
+                              ? ` • Humor: ${item.humorDoDia}`
+                              : ''}
                           </p>
                         </div>
                         <button
@@ -1101,7 +1187,7 @@ export default function App() {
                   <input
                     type={mostrarSenha ? 'text' : 'password'}
                     required
-                    placeholder="Mínimo 6 caracteres"
+                    placeholder="Mínimo 8 caracteres"
                     value={authSenha}
                     onChange={(e) => setAuthSenha(e.target.value)}
                     className="w-full px-4 py-2.5 pr-10 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm"
@@ -1193,10 +1279,13 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal Exclusivo de Cadastro de Profissionais */}
+      {/* Professional registration modal */}
       <ModalCadastroProfissional
         aberto={modalProfissionalAberto}
         onFechar={() => setModalProfissionalAberto(false)}
+        onSucesso={() => {
+          void carregarProfissionais();
+        }}
       />
 
       {/* Footer */}
