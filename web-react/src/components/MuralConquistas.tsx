@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Sparkles, Trophy, Heart, Flame, Share2, CheckCircle2, FlaskConical, Filter } from 'lucide-react';
 import { AvatarPreview, AVATAR_PADRAO, type AvatarConfig } from './AvatarPersonalizador';
 

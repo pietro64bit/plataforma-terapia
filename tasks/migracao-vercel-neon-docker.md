@@ -167,7 +167,7 @@ graph TD
 
 ### [TASK-10] Remover definitivamente arquivos/dependências do Firebase e validar build/lint
 - **Camada:** `config`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-09`
 - **Definição de Conclusão (DoD):**
   - Dependência `firebase` removida de `web-react/package.json` e `web-react/package-lock.json` atualizado. (**RN-01**)

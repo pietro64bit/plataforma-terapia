@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Heart, Sparkles, Utensils, Gamepad2, Moon, Bath, Award, Check, Edit3 } from 'lucide-react';
 import type { AvatarConfig } from './AvatarPersonalizador';
 import { ambientAudio } from '../utils/ambientAudio';
@@ -532,7 +532,7 @@ export default function MascotesSantuario({
     logTexto: string,
     deltas: { fome?: number; afeto?: number; energia?: number; higiene?: number; xp: number }
   ) => {
-    ambientAudio.playSuccessChime();
+    ambientAudio.playChime(528);
     setAnimacao(tipo);
     setTimeout(() => setAnimacao('idle'), 1400);
 

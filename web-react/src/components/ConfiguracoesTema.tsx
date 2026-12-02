@@ -1,4 +1,3 @@
-import React from 'react';
 import { Palette, Sparkles, RotateCcw, Sun } from 'lucide-react';
 
 export interface SiteThemeConfig {

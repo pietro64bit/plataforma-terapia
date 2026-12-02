@@ -1,4 +1,3 @@
-import React from 'react';
 import { type SiteThemeConfig } from './ConfiguracoesTema';
 
 interface DecoracaoTemaProps {

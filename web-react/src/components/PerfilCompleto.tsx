@@ -1,4 +1,3 @@
-import React from 'react';
 import { Clock, Trophy, Calendar, Wind, Flame, Gem, Palette, Map, Settings, ShieldCheck } from 'lucide-react';
 import { AvatarPreview, ITENS_RAROS_TRILHA, type AvatarConfig } from './AvatarPersonalizador';
 

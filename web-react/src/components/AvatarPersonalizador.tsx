@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Sparkles, Check, Shuffle, Crown, Heart, PartyPopper, Lock, Gem } from 'lucide-react';
 import { ambientAudio } from '../utils/ambientAudio';
 

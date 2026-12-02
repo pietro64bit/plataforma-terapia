@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Wind, Play, Pause, RotateCcw, Volume2, VolumeX,
   Flame, Award, Gift, CheckCircle2, Sparkles, Music, Gamepad2, Trophy
