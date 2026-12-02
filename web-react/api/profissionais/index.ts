@@ -1,7 +1,7 @@
 import { desc, eq } from 'drizzle-orm'
-import { getAuthenticatedSession, type AuthInstance } from '../_lib/auth.ts'
-import { getDb, type AppDatabase } from '../_lib/db.ts'
-import { profissionais } from '../_lib/schema.ts'
+import { getAuthenticatedSession, type AuthInstance } from '../_lib/auth.js'
+import { getDb, type AppDatabase } from '../_lib/db.js'
+import { profissionais } from '../_lib/schema.js'
 
 const PG_UNIQUE_VIOLATION_CODE = '23505'
 
@@ -151,7 +151,7 @@ export async function handleCreateProfissional(
   }
 
   const validation = validateCreateProfissionalPayload(rawBody)
-  if (!validation.ok) {
+  if ('error' in validation) {
     return Response.json(
       { error: validation.error },
       { status: 400 },

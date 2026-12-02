@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { desc, eq } from 'drizzle-orm'
-import { getAuthenticatedSession, type AuthInstance } from '../_lib/auth.ts'
-import { getDb, type AppDatabase } from '../_lib/db.ts'
-import { agendamentos } from '../_lib/schema.ts'
+import { getAuthenticatedSession, type AuthInstance } from '../_lib/auth.js'
+import { getDb, type AppDatabase } from '../_lib/db.js'
+import { agendamentos } from '../_lib/schema.js'
 
 /** Optional dependencies injected for isolated testing of appointment handlers. */
 export interface AgendamentosHandlerDeps {

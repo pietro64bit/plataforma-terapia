@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { getDb, loadLocalEnv, type AppDatabase } from './db.ts'
-import { schema } from './schema.ts'
+import { getDb, loadLocalEnv, type AppDatabase } from './db.js'
+import { schema } from './schema.js'
 
 const DEV_FALLBACK_SECRET = 'dev-only-better-auth-secret-change-in-production-32chars'
 

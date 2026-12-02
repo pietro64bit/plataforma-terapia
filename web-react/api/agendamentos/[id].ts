@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
-import { getAuthenticatedSession, type AuthInstance } from '../_lib/auth.ts'
-import { getDb, type AppDatabase } from '../_lib/db.ts'
-import { agendamentos } from '../_lib/schema.ts'
+import { getAuthenticatedSession, type AuthInstance } from '../_lib/auth.js'
+import { getDb, type AppDatabase } from '../_lib/db.js'
+import { agendamentos } from '../_lib/schema.js'
 
 /** Optional dependencies injected for isolated testing of appointment item handlers. */
 export interface AgendamentoItemHandlerDeps {

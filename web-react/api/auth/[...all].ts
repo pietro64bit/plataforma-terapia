@@ -1,4 +1,4 @@
-import { getAuth } from '../_lib/auth.ts'
+import { getAuth } from '../_lib/auth.js'
 
 /**
  * Delegates incoming authentication requests to Better Auth while ensuring

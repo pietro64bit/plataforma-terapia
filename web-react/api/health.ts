@@ -1,4 +1,4 @@
-import { checkDatabaseHealth, type AppDatabase } from './_lib/db.ts'
+import { checkDatabaseHealth, type AppDatabase } from './_lib/db.js'
 
 /**
  * Verifies database connectivity and returns a sanitized JSON health status response.

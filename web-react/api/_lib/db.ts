@@ -6,7 +6,7 @@ import { sql } from 'drizzle-orm'
 import { drizzle as drizzleNeonHttp } from 'drizzle-orm/neon-http'
 import { drizzle as drizzleNodePg, type NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
-import { schema } from './schema.ts'
+import { schema } from './schema.js'
 
 /** Supported PostgreSQL driver backends. */
 export type DbDriver = 'local' | 'neon'
