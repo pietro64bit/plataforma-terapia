@@ -59,7 +59,7 @@ graph TD
 
 ### [TASK-03] Definir schema relacional Drizzle e gerar migração SQL inicial
 - **Camada:** `data_model`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-01`, `TASK-02`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/api/_lib/schema.ts` criado contendo:
