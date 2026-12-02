@@ -74,7 +74,7 @@ graph TD
 
 ### [TASK-04] Implementar abstração de banco (Docker Local vs. Neon) e script de seed idempotente
 - **Camada:** `service`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-03`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/api/_lib/db.ts` criado contendo:
