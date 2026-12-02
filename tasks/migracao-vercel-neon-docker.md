@@ -107,7 +107,7 @@ graph TD
 
 ### [TASK-06] Implementar Vercel Functions `/api/health` e `/api/profissionais`
 - **Camada:** `api_contract`
-- **Status:** `pending`
+- **Status:** `in_progress`
 - **Depende de:** `TASK-05`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/api/health.ts` criado:
@@ -122,7 +122,7 @@ graph TD
 
 ### [TASK-07] Implementar Vercel Functions `/api/agendamentos` e `/api/agendamentos/[id]`
 - **Camada:** `api_contract`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-05`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/api/agendamentos/index.ts` criado:
