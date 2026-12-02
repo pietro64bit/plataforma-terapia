@@ -20,7 +20,7 @@ graph TD
 
 ### [TASK-01] Suportar `DATABASE_URL_UNPOOLED` em `migrate.ts` e criar script `vercel-build`
 - **Camada:** `service`
-- **Status:** `pending`
+- **Status:** `in_progress`
 - **Depende de:** `Nenhuma`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/scripts/migrate.ts` atualizado:
@@ -41,7 +41,7 @@ graph TD
 
 ### [TASK-02] Criar workflow de CI no GitHub Actions (`.github/workflows/ci.yml`)
 - **Camada:** `config`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `Nenhuma`
 - **Definição de Conclusão (DoD):**
   - Arquivo `.github/workflows/ci.yml` criado na raiz do repositório:
