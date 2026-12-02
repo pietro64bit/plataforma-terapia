@@ -10,6 +10,25 @@ const scriptsDir = dirname(fileURLToPath(import.meta.url))
 const defaultMigrationsFolder = resolve(scriptsDir, '../drizzle')
 
 /**
+ * Resolves the PostgreSQL connection string for schema migrations, preferring
+ * an explicit URL, then `DATABASE_URL_UNPOOLED`, and finally `DATABASE_URL`.
+ * Blank or whitespace-only values are ignored.
+ */
+export function resolveMigrationDatabaseUrl(
+  explicitUrl?: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string | undefined {
+  const candidates = [explicitUrl, env.DATABASE_URL_UNPOOLED, env.DATABASE_URL]
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim()
+    if (trimmed) {
+      return trimmed
+    }
+  }
+  return undefined
+}
+
+/**
  * Applies pending SQL migrations from `web-react/drizzle/` using the active database driver.
  */
 export async function runMigrations(
@@ -19,7 +38,8 @@ export async function runMigrations(
 ): Promise<void> {
   loadLocalEnv()
 
-  const connection = createDb(url, envDriver)
+  const connectionUrl = resolveMigrationDatabaseUrl(url)
+  const connection = createDb(connectionUrl, envDriver)
   try {
     if (connection.driver === 'local') {
       await migrateNodePg(connection.db, { migrationsFolder })

@@ -20,7 +20,7 @@ graph TD
 
 ### [TASK-01] Suportar `DATABASE_URL_UNPOOLED` em `migrate.ts` e criar script `vercel-build`
 - **Camada:** `service`
-- **Status:** `in_progress`
+- **Status:** `approved`
 - **Depende de:** `Nenhuma`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/scripts/migrate.ts` atualizado:
