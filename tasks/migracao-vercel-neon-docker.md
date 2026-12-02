@@ -91,7 +91,7 @@ graph TD
 
 ### [TASK-05] Configurar Better Auth server-side e expor handler `/api/auth/[...all]`
 - **Camada:** `service`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-04`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/api/_lib/auth.ts` criado contendo:
