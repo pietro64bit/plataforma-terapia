@@ -137,7 +137,7 @@ graph TD
 
 ### [TASK-08] Criar clientes frontend de autenticação (`authClient.ts`) e HTTP API (`apiClient.ts`)
 - **Camada:** `ui`
-- **Status:** `pending`
+- **Status:** `approved`
 - **Depende de:** `TASK-06`, `TASK-07`
 - **Definição de Conclusão (DoD):**
   - Arquivo `web-react/src/lib/authClient.ts` criado usando `createAuthClient` de `better-auth/react` apontando para `/api/auth` (mesma origem) e exportando `useSession`, `signIn`, `signUp`, `signOut`, `requestPasswordReset` (ou método equivalente da versão instalada do Better Auth). (**RN-06**)
